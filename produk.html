@@ -41,12 +41,13 @@
         </div>
         
         <div class="hidden md:flex items-center">
-            <ul class="flex gap-8 font-medium text-sm tracking-wide uppercase">
+            <ul class="flex gap-8 font-medium text-sm tracking-wide uppercase items-center">
                 <li><a href="home.html" class="text-gray-600 hover:text-deep-pink transition-colors">Home</a></li>
                 <li><a href="produk.html" class="text-deep-pink font-semibold hover:text-deep-pink transition-colors">Produk</a></li>
                 <li><a href="rekomendasi.html" class="text-gray-600 hover:text-deep-pink transition-colors">Rekomendasi</a></li>
                 <li><a href="profile.html" class="text-gray-600 hover:text-deep-pink transition-colors">Tentang Kami</a></li>
-                <li><a href="index.html" class="text-red-500 hover:text-red-700 transition-colors" title="Keluar"><i class="fa-solid fa-sign-out-alt"></i></a></li>
+                <!-- Menambahkan tombol logout yang membersihkan session localStorage -->
+                <li><button onclick="logout()" class="text-red-500 hover:text-red-700 transition-colors" title="Keluar"><i class="fa-solid fa-sign-out-alt"></i></button></li>
             </ul>
         </div>
     </nav>
@@ -77,7 +78,7 @@
                     <img src="buket boneka.jpg" alt="buket boneka" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                 </div>
                 <div class="p-6 text-center">
-                    <h3 class="font-serif text-xl font-bold text-dark mb-2">Teddy Bear Bouqute</h3>
+                    <h3 class="font-serif text-xl font-bold text-dark mb-2">Teddy Bear Bouquet</h3>
                     <p class="text-deep-pink font-semibold mb-4">Rp 100.000</p>
                     <button onclick="bukaModalPayment('Teddy Bear Bouquet', 100000)" class="w-full btn-primary py-3 rounded-xl font-medium block text-center text-sm shadow-sm cursor-pointer">
                         Checkout via Web
@@ -131,7 +132,7 @@
                 <div class="p-6 text-center">
                     <h3 class="font-serif text-xl font-bold text-dark mb-2">Snack Bouquet</h3>
                     <p class="text-deep-pink font-semibold mb-4">Rp 125.000</p>
-                    <button onclick="bukaModalPayment('Premium Money Bouquet', 125000)" class="w-full btn-primary py-3 rounded-xl font-medium block text-center text-sm shadow-sm cursor-pointer">
+                    <button onclick="bukaModalPayment('Snack Bouquet', 125000)" class="w-full btn-primary py-3 rounded-xl font-medium block text-center text-sm shadow-sm cursor-pointer">
                         Checkout via Web
                     </button>
                 </div>
@@ -139,6 +140,7 @@
         </div>
     </main>
 
+    <!-- Modal Pilihan Pembayaran -->
     <div id="paymentModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[999] flex items-center justify-center p-4 hidden">
         <div class="bg-white p-6 md:p-8 rounded-[2rem] max-w-sm w-full shadow-2xl border border-pink-50">
             <h3 class="font-serif text-xl font-bold text-dark mb-2 text-center">Metode Pembayaran</h3>
@@ -159,6 +161,7 @@
         </div>
     </div>
 
+    <!-- Modal Konfirmasi Pembayaran -->
     <div id="actionPaymentModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[999] flex items-center justify-center p-4 hidden">
         <div class="bg-white p-6 md:p-8 rounded-[2rem] max-w-sm w-full shadow-2xl border border-pink-50 text-center">
             <div class="w-16 h-16 bg-pink-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -179,6 +182,7 @@
         </div>
     </div>
 
+    <!-- Modal Struk Bukti Pembayaran -->
     <div id="receiptModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-md z-[9999] flex items-center justify-center p-4 hidden">
         <div class="bg-white p-6 md:p-8 rounded-[2rem] max-w-sm w-full shadow-2xl border-t-8 border-green-500 relative overflow-hidden">
             <div class="text-center mb-6">
@@ -218,17 +222,63 @@
             </div>
 
             <button onclick="tutupReceiptModal()" class="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-xl font-bold text-sm transition-all shadow-md cursor-pointer">
-                <Selesai></Selesai> & Tutup
+                Selesai & Tutup
             </button>
         </div>
     </div>
 
     <div id="toast" style="display: none;"></div>
     
-    <!-- 1. Panggil CDN Supabase (Pastikan berada di atas script.js) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
-    <!-- 2. UBAH BARIS INI: Tambahkan ?v=force_update_sekarang di ujungnya -->
     <script src="js/script.js?v=force_update_sekarang"></script>
+
+    <!-- Tambahan logika penanganan interaksi session login -->
+    <script>
+        // Intersept fungsi bawaan script.js untuk memeriksa kondisi login
+        const fungsiAsliModalPayment = window.bukaModalPayment;
+
+        window.bukaModalPayment = function(namaProduk, harga) {
+            const statusLogin = localStorage.getItem('statusLogin');
+
+            if (statusLogin === 'user' || statusLogin === 'admin') {
+                // Jika sudah masuk akun, teruskan ke fungsi bawaan di script.js
+                if (typeof fungsiAsliModalPayment === "function") {
+                    fungsiAsliModalPayment(namaProduk, harga);
+                } else {
+                    // Penanganan darurat jika script.js eksternal belum memuat fungsinya
+                    document.getElementById('modalProductName').innerText = namaProduk;
+                    document.getElementById('paymentModal').classList.remove('hidden');
+                    window.currentProduct = { nama: namaProduk, harga: harga };
+                }
+            } else {
+                // Jika tidak terdeteksi login, simpan detail produk, lalu arahkan ke login (index.html)
+                localStorage.setItem('pendingOrder', JSON.stringify({ nama: namaProduk, harga: harga }));
+                window.location.href = 'index.html';
+            }
+        };
+
+        // Mengecek apakah user kembali ke halaman ini setelah berhasil login membawa antrean pesanan
+        window.addEventListener('DOMContentLoaded', () => {
+            const statusLogin = localStorage.getItem('statusLogin');
+            const pendingOrder = localStorage.getItem('pendingOrder');
+
+            if ((statusLogin === 'user' || statusLogin === 'admin') && pendingOrder) {
+                const orderData = JSON.parse(pendingOrder);
+                localStorage.removeItem('pendingOrder'); // Bersihkan antrean agar tidak berulang
+                
+                // Beri jeda sedikit agar DOM dan modal siap, lalu langsung munculkan opsi bayar
+                setTimeout(() => {
+                    window.bukaModalPayment(orderData.nama, orderData.harga);
+                }, 500);
+            }
+        });
+
+        // Fungsi kontrol tombol kelar akun (Logout)
+        function logout() {
+            localStorage.removeItem('statusLogin');
+            localStorage.removeItem('pendingOrder');
+            window.location.href = 'index.html';
+        }
+    </script>
 </body>
 </html>
