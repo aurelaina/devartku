@@ -12,7 +12,7 @@
     <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl max-w-md w-full border border-pink-100">
         <div class="text-center mb-8">
             <h1 class="font-serif text-4xl font-bold text-deep-pink tracking-widest mb-2">DEVARTKA</h1>
-            <p class="text-gray-500 text-sm">Masuk untuk menjelajahi koleksi terbaik kami</p>
+            <p class="text-gray-500 text-sm">Masuk untuk menyelesaikan pembelian produk Anda</p>
         </div>
         
         <form id="loginForm" class="space-y-5">
@@ -25,7 +25,7 @@
                 <input type="password" id="password" required class="w-full px-4 py-3 border border-pink-200 rounded-xl focus:outline-none focus:border-deep-pink bg-pink-50/30" placeholder="••••••••">
             </div>
             <div id="loginError" class="text-red-500 text-xs hidden font-medium">Username atau password salah!</div>
-            <button type="submit" class="w-full btn-primary py-3.5 rounded-xl font-bold uppercase tracking-widest text-sm mt-2 shadow-md">Masuk</button>
+            <button type="submit" class="w-full btn-primary py-3.5 rounded-xl font-bold uppercase tracking-widest text-sm mt-2 shadow-md">Masuk & Lanjutkan</button>
         </form>
     </div>
 
@@ -37,9 +37,16 @@
             const error = document.getElementById('loginError');
 
             if (u === 'admin' && p === 'admin123') {
+                // Simpan session admin lalu arahkan ke halaman admin
+                localStorage.setItem('statusLogin', 'admin');
                 window.location.href = 'admin.html';
             } else if (u === 'user' && p === 'user123') {
-                window.location.href = 'home.html';
+                // 1. Simpan session user biasa di browser
+                localStorage.setItem('statusLogin', 'user');
+
+                // 2. Alihkan kembali ke halaman produk.html
+                // Logika di produk.html otomatis langsung membuka modal bayar setelah ini
+                window.location.href = 'produk.html';
             } else {
                 error.classList.remove('hidden');
             }
